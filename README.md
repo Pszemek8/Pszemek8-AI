@@ -15,13 +15,13 @@ Prywatny AI Hub z modelami dostępnymi przez Groq. Aplikacja jest zbudowana w Ne
 ## Konfiguracja logowania e-mail
 
 1. Utwórz projekt w [Supabase](https://supabase.com/dashboard).
-2. W projekcie otwórz Project Settings → API i skopiuj Project URL oraz klucz anon/public.
+2. W projekcie skopiuj Project URL oraz nowy klucz **Publishable** (zaczyna się od `sb_publishable_`).
 3. W Supabase → Authentication → Providers upewnij się, że Email jest włączony.
 4. Jeśli projekt pozwala edytować szablony e-mail, ustaw szablon logowania tak, aby zawierał kod OTP: `{{ .Token }}`. W nowych projektach Free edycja domyślnego szablonu może być niedostępna bez własnego SMTP.
 5. W Authentication → URL Configuration ustaw adres strony w Site URL i dodaj domenę Vercel do Redirect URLs, jeśli będzie potrzebna.
 6. W Vercel → Settings → Environment Variables dodaj:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    - `GROQ_API_KEY` (jak dotychczas).
 7. Zrób Redeploy.
 
@@ -40,4 +40,4 @@ Supabase Free kosztuje 0 zł, ale jego wbudowana wysyłka e-maili ma ważne ogra
 
 Zaimportuj repozytorium w Vercel i dodaj wymagane zmienne środowiskowe. Po ich zmianie wykonaj Redeploy.
 
-**Bezpieczeństwo:** klucz Groq pozostaje po stronie serwera. Klucz anon Supabase jest przeznaczony do użycia w przeglądarce; nigdy nie umieszczaj klucza service_role ani sekretów SMTP w kodzie. Historia czatów nadal jest przechowywana lokalnie w przeglądarce i nie synchronizuje się między urządzeniami.
+**Bezpieczeństwo:** klucz Groq pozostaje po stronie serwera. Klucz Publishable Supabase jest przeznaczony do użycia w przeglądarce; nigdy nie umieszczaj klucza Secret ani sekretów SMTP w kodzie. Historia czatów nadal jest przechowywana lokalnie w przeglądarce i nie synchronizuje się między urządzeniami.
