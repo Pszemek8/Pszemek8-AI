@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { supabase } from "./supabase";
+import { supabase, supabaseConfigured } from "./supabase";
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     <div className="auth-logo">🐱</div>
     <h1>Pszemek8 AI</h1>
     <p>Zaloguj się kodem wysłanym na e-mail.</p>
-    {!codeSent ? <form onSubmit={sendCode}>
+    {!supabaseConfigured ? <div className="auth-error">Dodaj NEXT_PUBLIC_SUPABASE_URL i NEXT_PUBLIC_SUPABASE_ANON_KEY w ustawieniach Vercel, aby uruchomić logowanie.</div> : !codeSent ? <form onSubmit={sendCode}>
       <label htmlFor="login-email">Adres e-mail</label>
       <input id="login-email" type="email" autoComplete="email" placeholder="twoj@email.com" value={email} onChange={e => setEmail(e.target.value)} required />
       <button className="auth-submit" disabled={busy || !email.trim()}>{busy ? "Wysyłanie…" : "Wyślij kod"}</button>
