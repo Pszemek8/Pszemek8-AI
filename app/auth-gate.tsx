@@ -7,8 +7,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -31,35 +30,27 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  async function sendCode(event: FormEvent) {
+  async function sendMagicLink(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
     setNotice("");
     const normalizedEmail = email.trim().toLowerCase();
+    const redirectTo = window.location.origin;
     const { error: sendError } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
-      options: { shouldCreateUser: true }
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: redirectTo
+      }
     });
-    if (sendError) setError(sendError.message);
-    else {
+    if (sendError) {
+      setError(sendError.message);
+    } else {
       setEmail(normalizedEmail);
-      setCodeSent(true);
-      setNotice("Wysłaliśmy kod. Sprawdź skrzynkę odbiorczą i folder spam.");
+      setLinkSent(true);
+      setNotice("Wysłaliśmy link logowania. Otwórz wiadomość i kliknij link, aby zalogować się do Pszemek8 AI.");
     }
-    setBusy(false);
-  }
-
-  async function verifyCode(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      email: email.trim().toLowerCase(),
-      token: code.trim(),
-      type: "email"
-    });
-    if (verifyError) setError("Kod jest nieprawidłowy lub wygasł. Spróbuj ponownie.");
     setBusy(false);
   }
 
@@ -73,19 +64,18 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   return <div className="auth-screen"><div className="auth-card">
     <div className="auth-logo">🐱</div>
     <h1>Pszemek8 AI</h1>
-    <p>Zaloguj się kodem wysłanym na e-mail.</p>
-    {!supabaseConfigured ? <div className="auth-error">Dodaj NEXT_PUBLIC_SUPABASE_URL oraz NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY w ustawieniach Vercel.</div> : !codeSent ? <form onSubmit={sendCode}>
+    <p>Zaloguj się bezpiecznym linkiem wysłanym na e-mail.</p>
+    {!supabaseConfigured ? <div className="auth-error">Dodaj NEXT_PUBLIC_SUPABASE_URL oraz NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY w ustawieniach Vercel.</div> : !linkSent ? <form onSubmit={sendMagicLink}>
       <label htmlFor="login-email">Adres e-mail</label>
       <input id="login-email" type="email" autoComplete="email" placeholder="twoj@email.com" value={email} onChange={e => setEmail(e.target.value)} required />
-      <button className="auth-submit" disabled={busy || !email.trim()}>{busy ? "Wysyłanie…" : "Wyślij kod"}</button>
-    </form> : <form onSubmit={verifyCode}>
-      <label htmlFor="email-code">Kod z wiadomości e-mail</label>
-      <input id="email-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="Wpisz kod" value={code} onChange={e => setCode(e.target.value.replace(/\s/g, ""))} required />
-      <button className="auth-submit" disabled={busy || code.trim().length < 6}>{busy ? "Sprawdzanie…" : "Zaloguj się"}</button>
-      <button type="button" className="auth-back" onClick={() => { setCodeSent(false); setCode(""); setNotice(""); }}>Zmień adres e-mail</button>
-    </form>}
+      <button className="auth-submit" disabled={busy || !email.trim()}>{busy ? "Wysyłanie…" : "Wyślij link logowania"}</button>
+    </form> : <div className="auth-notice">
+      <strong>Sprawdź swoją pocztę 📩</strong>
+      <p>Wysłaliśmy link na <strong>{email}</strong>. Kliknij go w tej samej przeglądarce, aby się zalogować.</p>
+      <button type="button" className="auth-back" onClick={() => { setLinkSent(false); setNotice(""); }}>Użyj innego adresu e-mail</button>
+    </div>}
     {error && <div className="auth-error">{error}</div>}
-    {notice && <div className="auth-notice">{notice}</div>}
-    <small>Nie udostępniaj nikomu kodu logowania. Historia rozmów jest obecnie zapisywana lokalnie w tej przeglądarce.</small>
+    {notice && !linkSent && <div className="auth-notice">{notice}</div>}
+    <small>Nie udostępniaj nikomu linku logowania. Historia rozmów jest obecnie zapisywana lokalnie w tej przeglądarce.</small>
   </div></div>;
 }
