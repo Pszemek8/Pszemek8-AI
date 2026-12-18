@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "../auth";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +8,10 @@ const fallbackModels = [
   { id: "openai/gpt-oss-120b", name: "GPT OSS 120B" }
 ];
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const user = await requireUser(request);
+  if (!user) return NextResponse.json({ error: "Zaloguj się, aby zobaczyć modele." }, { status: 401 });
+
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return NextResponse.json({ models: fallbackModels });
 
