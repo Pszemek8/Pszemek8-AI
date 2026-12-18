@@ -16,7 +16,7 @@ const starterPrompts = [
 
 export default function Home() {
   const [models, setModels] = useState<Model[]>([]);
-  const [model, setModel] = useState("google/gemini-2.5-flash");
+  const [model, setModel] = useState("openai/gpt-oss-20b");
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeId, setActiveId] = useState("");
   const [input, setInput] = useState("");
@@ -32,9 +32,9 @@ export default function Home() {
     fetch("/api/models").then(r => r.json()).then(data => {
       if (Array.isArray(data.models) && data.models.length) {
         setModels(data.models);
-        setModel(data.models.find((m: Model) => m.id === "google/gemini-2.5-flash")?.id || data.models[0].id);
+        setModel(data.models.find((m: Model) => m.id === "openai/gpt-oss-20b")?.id || data.models[0].id);
       }
-    }).catch(() => setModels([{ id: "google/gemini-2.5-flash", name: "Gemini 2.5 Flash" }]));
+    }).catch(() => setModels([{ id: "openai/gpt-oss-20b", name: "GPT OSS 20B" }]));
     try {
       const saved = localStorage.getItem("pszemek8-ai-chats");
       if (saved) {
@@ -139,7 +139,7 @@ export default function Home() {
           {chats.map(chat => <button key={chat.id} className={`chat-item ${chat.id === activeId ? "active" : ""}`} onClick={() => { setActiveId(chat.id); setError(""); }}><MessageSquare size={13} style={{display:"inline",marginRight:8,verticalAlign:"-2px"}}/>{chat.title}</button>)}
           {!chats.length && <div style={{color:"#625c73",fontSize:12,padding:"8px 9px"}}>Tutaj pojawią się zapisane czaty.</div>}
         </div>
-        <div className="sidebar-bottom">✨ Wiele modeli. Jedno miejsce.<br/>Powered by OpenRouter</div>
+        <div className="sidebar-bottom">✨ Wiele modeli. Jedno miejsce.<br/>Powered by Groq</div>
       </aside>
 
       <main className="main">
@@ -149,7 +149,7 @@ export default function Home() {
             {models.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             {!models.length && <option value={model}>{model}</option>}
           </select>
-          <div className="status"><span className="status-dot"/> OpenRouter</div>
+          <div className="status"><span className="status-dot"/> Groq</div>
         </header>
 
         <section className="content">
@@ -158,7 +158,7 @@ export default function Home() {
               <div className="welcome">
                 <div className="welcome-icon"><Sparkles size={27}/></div>
                 <h1>Hej! Co dziś <span className="gradient-text">tworzymy?</span></h1>
-                <p>Witaj w Pszemek8 AI — wybierz model u góry i zacznij rozmowę. Gemini, Claude, DeepSeek i wiele innych modeli w jednym miejscu.</p>
+                <p>Witaj w Pszemek8 AI — wybierz model u góry i zacznij rozmowę. Szybkie modele AI dostępne przez Groq.</p>
                 <div className="suggestions">{starterPrompts.map(prompt => <button key={prompt} className="suggestion" onClick={() => void sendMessage(prompt)}>{prompt} <span style={{color:"#a78bfa"}}>↗</span></button>)}</div>
               </div>
             ) : messages.map((message, index) => (
