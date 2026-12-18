@@ -1,8 +1,12 @@
 import { NextRequest } from "next/server";
+import { requireUser } from "../auth";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
+  const user = await requireUser(request);
+  if (!user) return Response.json({ error: "Zaloguj się, aby korzystać z czatu." }, { status: 401 });
+
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return Response.json(
