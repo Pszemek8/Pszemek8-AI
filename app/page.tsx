@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Bot, Plus, Send, Sparkles, User, MessageSquare, SlidersHorizontal, Square } from "lucide-react";
+import { Bot, Plus, Send, Sparkles, User, MessageSquare, SlidersHorizontal, Square, Star, Trash2, Download } from "lucide-react";
 
 type Model = { id: string; name: string };
 type Message = { role: "user" | "assistant"; content: string };
@@ -24,6 +24,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [temperature, setTemperature] = useState(0.7);
   const [showSettings, setShowSettings] = useState(false);
+  const [favoriteModels, setFavoriteModels] = useState<string[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const activeChat = chats.find(chat => chat.id === activeId);
   const messages = activeChat?.messages || [];
@@ -36,6 +37,8 @@ export default function Home() {
       }
     }).catch(() => setModels([{ id: "openai/gpt-oss-20b", name: "GPT OSS 20B" }]));
     try {
+      const savedFavorites = localStorage.getItem("pszemek8-ai-favorites");
+      if (savedFavorites) setFavoriteModels(JSON.parse(savedFavorites));
       const saved = localStorage.getItem("pszemek8-ai-chats");
       if (saved) {
         const parsed = JSON.parse(saved) as Chat[];
@@ -51,6 +54,30 @@ export default function Home() {
     if (chats.length) localStorage.setItem("pszemek8-ai-chats", JSON.stringify(chats));
     else localStorage.removeItem("pszemek8-ai-chats");
   }, [chats]);
+
+  useEffect(() => { localStorage.setItem("pszemek8-ai-favorites", JSON.stringify(favoriteModels)); }, [favoriteModels]);
+
+  function toggleFavorite() {
+    setFavoriteModels(prev => prev.includes(model) ? prev.filter(id => id !== model) : [...prev, model]);
+  }
+
+  function deleteChat(id: string) {
+    if (!window.confirm("Usunąć tę rozmowę? Tej operacji nie można cofnąć.")) return;
+    const remaining = chats.filter(chat => chat.id !== id);
+    setChats(remaining);
+    if (activeId === id) setActiveId(remaining[0]?.id || "");
+  }
+
+  function exportChat(chat: Chat) {
+    const content = chat.messages.map(message => `${message.role === "user" ? "Ty" : "Pszemek8 AI"}:\n${message.content}`).join("\n\n");
+    const blob = new Blob([`# ${chat.title}\n\n${content}`], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${chat.title.replace(/[^a-z0-9ąćęłńóśźż_-]/gi, "_") || "rozmowa"}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   function newChat() {
     const chat: Chat = { id: crypto.randomUUID(), title: "Nowa rozmowa", messages: [], updatedAt: Date.now() };
@@ -132,11 +159,11 @@ export default function Home() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><div className="brand-mark">P</div><div><div className="brand-name">Pszemek8 AI</div><div className="brand-sub">YOUR PERSONAL AI HUB</div></div></div>
+        <div className="brand"><div className="brand-mark">🐱</div><div><div className="brand-name">Pszemek8 AI</div><div className="brand-sub">YOUR PERSONAL AI HUB</div></div></div>
         <button className="new-chat" onClick={newChat}><Plus size={17}/><span>Nowa rozmowa</span></button>
         <div className="side-label">Twoje rozmowy</div>
         <div className="chat-list">
-          {chats.map(chat => <button key={chat.id} className={`chat-item ${chat.id === activeId ? "active" : ""}`} onClick={() => { setActiveId(chat.id); setError(""); }}><MessageSquare size={13} style={{display:"inline",marginRight:8,verticalAlign:"-2px"}}/>{chat.title}</button>)}
+          {chats.map(chat => <div key={chat.id} className={`chat-item-wrap ${chat.id === activeId ? "active" : ""}`}><button className="chat-item" onClick={() => { setActiveId(chat.id); setError(""); }}><MessageSquare size={13} style={{display:"inline",marginRight:8,verticalAlign:"-2px"}}/>{chat.title}</button><button className="icon-btn chat-action" title="Eksportuj rozmowę" onClick={() => exportChat(chat)}><Download size={13}/></button><button className="icon-btn chat-action delete-action" title="Usuń rozmowę" onClick={() => deleteChat(chat.id)}><Trash2 size={13}/></button></div>)}
           {!chats.length && <div style={{color:"#625c73",fontSize:12,padding:"8px 9px"}}>Tutaj pojawią się zapisane czaty.</div>}
         </div>
         <div className="sidebar-bottom">✨ Wiele modeli. Jedno miejsce.<br/>Powered by Groq</div>
@@ -149,6 +176,7 @@ export default function Home() {
             {models.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             {!models.length && <option value={model}>{model}</option>}
           </select>
+          <button className={`icon-btn favorite-toggle ${favoriteModels.includes(model) ? "selected" : ""}`} onClick={toggleFavorite} title={favoriteModels.includes(model) ? "Usuń z ulubionych" : "Dodaj do ulubionych"}><Star size={17} fill={favoriteModels.includes(model) ? "currentColor" : "none"}/></button>
           <div className="status"><span className="status-dot"/> Groq</div>
         </header>
 
@@ -180,6 +208,7 @@ export default function Home() {
             </form>
             <div className="settings-row"><button onClick={() => setShowSettings(!showSettings)} style={{display:"flex",alignItems:"center",gap:6,border:0,background:"none",color:"inherit",padding:0}}><SlidersHorizontal size={13}/> Ustawienia modelu</button><span>•</span><span>{model}</span></div>
             {showSettings && <div className="settings-row" style={{marginTop:13}}>Temperatura: {temperature.toFixed(1)} <input type="range" min="0" max="1.5" step="0.1" value={temperature} onChange={e => setTemperature(Number(e.target.value))}/><span>Wyższa = bardziej kreatywne odpowiedzi</span></div>}
+            <div className="settings-row" style={{justifyContent:"space-between"}}><span>🐾 Kontekst rozmowy jest zachowywany w obrębie tego czatu.</span>{activeChat && <button className="text-action" onClick={() => exportChat(activeChat)}><Download size={13}/> Eksportuj czat</button>}</div>
           </div>
         </section>
       </main>
