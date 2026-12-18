@@ -24,7 +24,6 @@ export default function Home() {
   const [error, setError] = useState("");
   const [temperature, setTemperature] = useState(0.7);
   const [showSettings, setShowSettings] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const activeChat = chats.find(chat => chat.id === activeId);
   const messages = activeChat?.messages || [];
@@ -59,12 +58,6 @@ export default function Home() {
     setActiveId(chat.id);
     setInput("");
     setError("");
-  }
-
-  function updateMessages(id: string, next: Message[]) {
-    setChats(prev => prev.map(chat => chat.id === id ? {
-      ...chat, messages: next, title: chat.messages.length ? chat.title : (next[0]?.content.slice(0,  thirty) || "Nowa rozmowa"), updatedAt: Date.now()
-    } : chat));
   }
 
   async function sendMessage(text = input) {
@@ -179,7 +172,7 @@ export default function Home() {
           <div>
             {error && <div className="error">{error}</div>}
             <form className="composer-wrap" onSubmit={handleSubmit}>
-              <textarea ref={textareaRef} className="composer" placeholder="Napisz wiadomość... (Enter, aby wysłać)" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} />
+              <textarea className="composer" placeholder="Napisz wiadomość... (Enter, aby wysłać)" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} />
               <div className="composer-footer">
                 <div className="hint">Shift + Enter — nowa linia</div>
                 <button className="send-btn" type={loading ? "button" : "submit"} onClick={loading ? stopGeneration : undefined} disabled={!loading && !input.trim()}>{loading ? <><Square size={13}/> Stop</> : <><Send size={14}/> Wyślij</>}</button>
