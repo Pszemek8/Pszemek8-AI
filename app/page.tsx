@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Bot, Plus, Send, Sparkles, User, MessageSquare, SlidersHorizontal, Square, Star, Trash2, Download } from "lucide-react";
 import AuthGate from "./auth-gate";
+import { supabase } from "./supabase";
 
 type Model = { id: string; name: string };
 type Message = { role: "user" | "assistant"; content: string };
@@ -31,12 +32,19 @@ export default function Home() {
   const messages = activeChat?.messages || [];
 
   useEffect(() => {
-    fetch("/api/models").then(r => r.json()).then(data => {
-      if (Array.isArray(data.models) && data.models.length) {
-        setModels(data.models);
-        setModel(data.models.find((m: Model) => m.id === "openai/gpt-oss-20b")?.id || data.models[0].id);
-      }
-    }).catch(() => setModels([{ id: "openai/gpt-oss-20b", name: "GPT OSS 20B" }]));
+    supabase.auth.getSession().then(({ data }) => {
+      const token = data.session?.access_token;
+      if (!token) return;
+      fetch("/api/models", { headers: { Authorization: `Bearer ${token}` } })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error("Nie udało się pobrać modeli.")))
+        .then(data => {
+          if (Array.isArray(data.models) && data.models.length) {
+            setModels(data.models);
+            setModel(data.models.find((m: Model) => m.id === "openai/gpt-oss-20b")?.id || data.models[0].id);
+          }
+        })
+        .catch(() => setModels([{ id: "openai/gpt-oss-20b", name: "GPT OSS 20B" }]));
+    });
     try {
       const savedFavorites = localStorage.getItem("pszemek8-ai-favorites");
       if (savedFavorites) setFavoriteModels(JSON.parse(savedFavorites));
@@ -105,8 +113,13 @@ export default function Home() {
     const controller = new AbortController();
     abortRef.current = controller;
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error("Twoja sesja wygasła. Zaloguj się ponownie.");
       const response = await fetch("/api/chat", {
-        method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+        signal: controller.signal,
         body: JSON.stringify({ model, temperature, messages: nextMessages.slice(0, -1) })
       });
       if (!response.ok) {
