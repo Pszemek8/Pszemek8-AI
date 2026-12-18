@@ -17,7 +17,7 @@ Prywatny AI Hub z modelami dostępnymi przez Groq. Aplikacja jest zbudowana w Ne
 1. Utwórz projekt w [Supabase](https://supabase.com/dashboard).
 2. W projekcie otwórz Project Settings → API i skopiuj Project URL oraz klucz anon/public.
 3. W Supabase → Authentication → Providers upewnij się, że Email jest włączony.
-4. W Authentication → Email Templates ustaw szablon logowania tak, aby zawierał kod OTP: `{{ .Token }}`. Domyślny szablon może wysyłać link zamiast kodu.
+4. Jeśli projekt pozwala edytować szablony e-mail, ustaw szablon logowania tak, aby zawierał kod OTP: `{{ .Token }}`. W nowych projektach Free edycja domyślnego szablonu może być niedostępna bez własnego SMTP.
 5. W Authentication → URL Configuration ustaw adres strony w Site URL i dodaj domenę Vercel do Redirect URLs, jeśli będzie potrzebna.
 6. W Vercel → Settings → Environment Variables dodaj:
    - `NEXT_PUBLIC_SUPABASE_URL`
@@ -27,7 +27,7 @@ Prywatny AI Hub z modelami dostępnymi przez Groq. Aplikacja jest zbudowana w Ne
 
 ### Ważne o darmowej wysyłce e-mail
 
-Supabase ma ograniczoną, domyślną usługę wysyłania e-maili i limity wysyłki. Do regularnego logowania użytkowników zwykle trzeba skonfigurować własny SMTP. Sam adres Proton Mail może odbierać kody, ale nie jest automatycznie serwerem SMTP dla Supabase. Sprawdź aktualne limity i wymagania planu Supabase przed uruchomieniem publicznym. Nie dodawaj haseł SMTP ani kluczy prywatnych do GitHuba — jeśli skonfigurujesz SMTP, wpisz jego dane wyłącznie w panelu Supabase.
+Supabase Free kosztuje 0 zł, ale jego wbudowana wysyłka e-maili ma ważne ograniczenia: wiadomości można wysyłać wyłącznie na adresy członków zespołu projektu i limit wynosi obecnie 2 wiadomości na godzinę. Do wysyłania kodów na dowolne adresy potrzebny jest własny SMTP lub Send Email Hook. Sam adres Proton Mail może odbierać kody, ale nie jest automatycznie serwerem SMTP dla Supabase. Dlatego kod logowania jest przygotowany, lecz wysyłka do zwykłego użytkownika nie zadziała bez dodatkowej konfiguracji dostawcy poczty. Sprawdź aktualne limity przed uruchomieniem publicznym. Nie dodawaj haseł SMTP ani kluczy prywatnych do GitHuba — jeśli skonfigurujesz SMTP, wpisz jego dane wyłącznie w panelu Supabase.
 
 ## Uruchomienie lokalne
 
