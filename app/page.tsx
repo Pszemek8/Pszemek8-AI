@@ -32,9 +32,7 @@ export default function Home() {
   const messages = activeChat?.messages || [];
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      const token = data.session?.access_token;
-      if (!token) return;
+    const loadModels = (token: string) => {
       fetch("/api/models", { headers: { Authorization: `Bearer ${token}` } })
         .then(r => r.ok ? r.json() : Promise.reject(new Error("Nie udało się pobrać modeli.")))
         .then(data => {
@@ -44,7 +42,14 @@ export default function Home() {
           }
         })
         .catch(() => setModels([{ id: "openai/gpt-oss-20b", name: "GPT OSS 20B" }]));
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.access_token) loadModels(data.session.access_token);
     });
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.access_token) loadModels(session.access_token);
+    });
+    return () => authListener.subscription.unsubscribe();
     try {
       const savedFavorites = localStorage.getItem("pszemek8-ai-favorites");
       if (savedFavorites) setFavoriteModels(JSON.parse(savedFavorites));
