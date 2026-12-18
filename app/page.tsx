@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Bot, Plus, Send, Sparkles, User, MessageSquare, SlidersHorizontal, Square, Star, Trash2, Download } from "lucide-react";
-import AuthGate from "./auth-gate";
-import { supabase } from "./supabase";
 
 type Model = { id: string; name: string };
 type Message = { role: "user" | "assistant"; content: string };
@@ -32,8 +30,8 @@ export default function Home() {
   const messages = activeChat?.messages || [];
 
   useEffect(() => {
-    const loadModels = (token: string) => {
-      fetch("/api/models", { headers: { Authorization: `Bearer ${token}` } })
+    const loadModels = () => {
+      fetch("/api/models")
         .then(r => r.ok ? r.json() : Promise.reject(new Error("Nie udało się pobrać modeli.")))
         .then(data => {
           if (Array.isArray(data.models) && data.models.length) {
@@ -43,12 +41,7 @@ export default function Home() {
         })
         .catch(() => setModels([{ id: "openai/gpt-oss-20b", name: "GPT OSS 20B" }]));
     };
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.access_token) loadModels(data.session.access_token);
-    });
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.access_token) loadModels(session.access_token);
-    });
+    loadModels();
     try {
       const savedFavorites = localStorage.getItem("pszemek8-ai-favorites");
       if (savedFavorites) setFavoriteModels(JSON.parse(savedFavorites));
@@ -61,7 +54,7 @@ export default function Home() {
         }
       }
     } catch { /* ignore invalid local history */ }
-    return () => authListener.subscription.unsubscribe();
+    return () => {};
   }, []);
 
   useEffect(() => {
@@ -118,12 +111,9 @@ export default function Home() {
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const accessToken = sessionData.session?.access_token;
-      if (!accessToken) throw new Error("Twoja sesja wygasła. Zaloguj się ponownie.");
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+        headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({ model, temperature, messages: nextMessages.slice(0, -1) })
       });
@@ -176,7 +166,7 @@ export default function Home() {
   function stopGeneration() { abortRef.current?.abort(); setLoading(false); }
 
   return (
-    <AuthGate><div className="app-shell">
+    <div className="app-shell">
       <aside className="sidebar">
         <div className="brand"><div className="brand-mark">🐱</div><div><div className="brand-name">Pszemek8 AI</div><div className="brand-sub">YOUR PERSONAL AI HUB</div></div></div>
         <button className="new-chat" onClick={newChat}><Plus size={17}/><span>Nowa rozmowa</span></button>
@@ -231,6 +221,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-    </div></AuthGate>
+    </div>
   );
 }
