@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Bot, Plus, Send, Sparkles, User, MessageSquare, SlidersHorizontal, Square, Star, Trash2, Download } from "lucide-react";
+import AuthGate from "./auth-gate";
 
 type Model = { id: string; name: string };
 type Message = { role: "user" | "assistant"; content: string };
@@ -157,7 +158,7 @@ export default function Home() {
   function stopGeneration() { abortRef.current?.abort(); setLoading(false); }
 
   return (
-    <div className="app-shell">
+    <AuthGate><div className="app-shell">
       <aside className="sidebar">
         <div className="brand"><div className="brand-mark">🐱</div><div><div className="brand-name">Pszemek8 AI</div><div className="brand-sub">YOUR PERSONAL AI HUB</div></div></div>
         <button className="new-chat" onClick={newChat}><Plus size={17}/><span>Nowa rozmowa</span></button>
@@ -212,6 +213,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-    </div>
+    </div></AuthGate>
   );
 }
