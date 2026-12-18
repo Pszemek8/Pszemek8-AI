@@ -49,7 +49,6 @@ export default function Home() {
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.access_token) loadModels(session.access_token);
     });
-    return () => authListener.subscription.unsubscribe();
     try {
       const savedFavorites = localStorage.getItem("pszemek8-ai-favorites");
       if (savedFavorites) setFavoriteModels(JSON.parse(savedFavorites));
@@ -62,6 +61,7 @@ export default function Home() {
         }
       }
     } catch { /* ignore invalid local history */ }
+    return () => authListener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
