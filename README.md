@@ -4,37 +4,40 @@ Prywatny AI Hub z modelami dostępnymi przez Groq. Aplikacja jest zbudowana w Ne
 
 ## Funkcje
 
+- Logowanie kodem jednorazowym (OTP) wysyłanym na e-mail przez Supabase Auth.
+- Endpointy czatu i listy modeli wymagają ważnej sesji użytkownika.
 - Wybór dostępnych modeli z API Groq.
 - Czat z odpowiedziami przesyłanymi na żywo (streaming).
 - Wiele rozmów i historia zapisywana lokalnie w przeglądarce.
 - Ustawienie temperatury modelu.
 - Responsywny, ciemny interfejs z fioletowymi akcentami.
 
+## Konfiguracja logowania e-mail
+
+1. Utwórz projekt w [Supabase](https://supabase.com/dashboard).
+2. W projekcie otwórz Project Settings → API i skopiuj Project URL oraz klucz anon/public.
+3. W Supabase → Authentication → Providers upewnij się, że Email jest włączony.
+4. W Authentication → Email Templates ustaw szablon logowania tak, aby zawierał kod OTP: `{{ .Token }}`. Domyślny szablon może wysyłać link zamiast kodu.
+5. W Authentication → URL Configuration ustaw adres strony w Site URL i dodaj domenę Vercel do Redirect URLs, jeśli będzie potrzebna.
+6. W Vercel → Settings → Environment Variables dodaj:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `GROQ_API_KEY` (jak dotychczas).
+7. Zrób Redeploy.
+
+### Ważne o darmowej wysyłce e-mail
+
+Supabase ma ograniczoną, domyślną usługę wysyłania e-maili i limity wysyłki. Do regularnego logowania użytkowników zwykle trzeba skonfigurować własny SMTP. Sam adres Proton Mail może odbierać kody, ale nie jest automatycznie serwerem SMTP dla Supabase. Sprawdź aktualne limity i wymagania planu Supabase przed uruchomieniem publicznym. Nie dodawaj haseł SMTP ani kluczy prywatnych do GitHuba — jeśli skonfigurujesz SMTP, wpisz jego dane wyłącznie w panelu Supabase.
+
 ## Uruchomienie lokalne
 
 1. Zainstaluj Node.js 20 lub nowszy.
 2. Sklonuj repozytorium i uruchom `npm install`.
-3. Skopiuj `.env.example` do `.env.local`.
-4. Wstaw swój klucz Groq do `GROQ_API_KEY` w `.env.local`.
-5. Uruchom `npm run dev` i otwórz http://localhost:3000.
+3. Skopiuj `.env.example` do `.env.local` i uzupełnij wartości.
+4. Uruchom `npm run dev` i otwórz http://localhost:3000.
 
 ## Wdrożenie na Vercel
 
-Zaimportuj repozytorium w Vercel i dodaj zmienną środowiskową `GROQ_API_KEY` w ustawieniach projektu. Opcjonalnie dodaj `NEXT_PUBLIC_SITE_URL` z adresem wdrożonej strony.
+Zaimportuj repozytorium w Vercel i dodaj wymagane zmienne środowiskowe. Po ich zmianie wykonaj Redeploy.
 
-**Ważne:** nigdy nie umieszczaj klucza API w kodzie frontendu ani w repozytorium. Klucz jest używany wyłącznie przez serwerowe endpointy.
-
-
-## Logowanie kodem SMS (Firebase)
-
-1. Utwórz projekt w [Firebase Console](https://console.firebase.google.com/) i dodaj aplikację Web.
-2. W Authentication → Sign-in method włącz **Phone**.
-3. W Authentication → Settings → Authorized domains dodaj domenę wdrożenia Vercel.
-4. W Vercel → Settings → Environment Variables dodaj wartości z konfiguracji aplikacji Web:
-   - `NEXT_PUBLIC_FIREBASE_API_KEY`
-   - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-   - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-   - `NEXT_PUBLIC_FIREBASE_APP_ID`
-5. Zrób Redeploy.
-
-Firebase używa reCAPTCHA do ochrony wysyłania SMS-ów. SMS-y mogą podlegać limitom lub opłatom Firebase. Do testów możesz dodać testowe numery telefonu i kody w ustawieniach Phone provider. Nie publikuj kodów w repozytorium.
+**Bezpieczeństwo:** klucz Groq pozostaje po stronie serwera. Klucz anon Supabase jest przeznaczony do użycia w przeglądarce; nigdy nie umieszczaj klucza service_role ani sekretów SMTP w kodzie. Historia czatów nadal jest przechowywana lokalnie w przeglądarce i nie synchronizuje się między urządzeniami.
