@@ -2,29 +2,34 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+const fallbackModels = [
+  { id: "openai/gpt-oss-20b", name: "GPT OSS 20B" },
+  { id: "openai/gpt-oss-120b", name: "GPT OSS 120B" }
+];
+
 export async function GET() {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) return NextResponse.json({ models: fallbackModels });
+
   try {
-    const response = await fetch("https://openrouter.ai/api/v1/models", {
-      headers: { "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000", "X-Title": "Pszemek8 AI" },
-      next: { revalidate: 3600 }
+    const response = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      cache: "no-store"
     });
-    if (!response.ok) throw new Error("OpenRouter models unavailable");
+    if (!response.ok) throw new Error("Groq models unavailable");
+
     const data = await response.json();
     const models = (data.data || [])
-      .filter((model: { id: string; name?: string; architecture?: { modality?: string }; pricing?: { prompt?: string; completion?: string } }) =>
-        model.id && (!model.architecture?.modality || model.architecture.modality.includes("text")))
-      .map((model: { id: string; name?: string; pricing?: { prompt?: string; completion?: string } }) => ({
-        id: model.id, name: model.name || model.id,
-        pricing: model.pricing ? { prompt: model.pricing.prompt, completion: model.pricing.completion } : undefined
-      }))
+      .filter((item: { id?: string; active?: boolean }) =>
+        item.id &&
+        item.active !== false &&
+        !/whisper|guard|embedding|moderation|speech|transcription/i.test(item.id)
+      )
+      .map((item: { id: string }) => ({ id: item.id, name: item.id }))
       .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name));
-    return NextResponse.json({ models });
+
+    return NextResponse.json({ models: models.length ? models : fallbackModels });
   } catch {
-    return NextResponse.json({ models: [
-      { id: "google/gemini-2.5-flash", name: "Gemini 2.5 Flash" },
-      { id: "anthropic/claude-3.7-sonnet", name: "Claude 3.7 Sonnet" },
-      { id: "deepseek/deepseek-chat-v3-0324", name: "DeepSeek V3" },
-      { id: "openai/gpt-4o-mini", name: "GPT-4o mini" }
-    ] });
+    return NextResponse.json({ models: fallbackModels });
   }
 }
