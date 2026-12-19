@@ -103,7 +103,7 @@ export default function Home() {
       setChats(prev => [chat!, ...prev]);
       setActiveId(chat.id);
     }
-    const isNanoBanana = model === "google/gemini-3-pro-image";
+    const isNanoBanana = model === "google/gemini-nano-banana-3";
     const nextMessages: Message[] = [...chat.messages, { role: "user", content }, { role: "assistant", content: "", images: [] }];
     setChats(prev => prev.map(item => item.id === chat!.id ? { ...item, title: item.messages.length ? item.title : content.slice(0, 30), messages: nextMessages, updatedAt: Date.now() } : item));
     setInput("");
