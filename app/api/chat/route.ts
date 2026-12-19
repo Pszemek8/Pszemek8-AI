@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: "Nieprawidłowe dane wiadomości." }, { status: 400 });
     }
 
-    const isNanoBanana = model === "google/gemini-3-pro-image";
+    const isNanoBanana = model === "google/gemini-nano-banana-3";
     // Keep recent context bounded so requests do not unexpectedly consume huge credit amounts.
     const safeMessages = messages.slice(-12).map((message: { role: string; content: string }) => ({
       role: message.role === "assistant" ? "assistant" : "user",
