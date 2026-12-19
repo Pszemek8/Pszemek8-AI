@@ -3,22 +3,23 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 type ImageModel = { id: string; name?: string; description?: string };
+type FreeImageModel = ImageModel & { freeProviderTags: string[] };
 
-async function getFreeImageModels(apiKey: string) {
+async function getFreeImageModels(apiKey: string): Promise<FreeImageModel[]> {
   const response = await fetch("https://openrouter.ai/api/v1/images/models", {
     headers: { Authorization: `Bearer ${apiKey}` },
     cache: "no-store"
   });
   if (!response.ok) throw new Error("Nie udało się pobrać modeli obrazów.");
   const payload = await response.json();
-  const catalog: ImageModel[] = (payload.data || []).filter((model: ImageModel) => model.id.endsWith(':free'));
-  const free: ImageModel[] = [];
+  const catalog: ImageModel[] = (payload.data || []).filter((model: ImageModel) => model.id.endsWith(":free"));
+  const free: FreeImageModel[] = [];
 
   // OpenRouter exposes exact prices per provider endpoint, not just per model.
-  // Only list a model when every billable line for at least one endpoint is zero.
+  // Only list a model when at least one endpoint has exclusively zero-cost lines.
   for (let i = 0; i < catalog.length; i += 5) {
     const batch = catalog.slice(i, i + 5);
-    const results = await Promise.all(batch.map(async model => {
+    const results = await Promise.all(batch.map(async (model): Promise<FreeImageModel | null> => {
       const [author, ...slugParts] = model.id.split("/");
       if (!author || !slugParts.length) return null;
       const slug = slugParts.join("/");
@@ -40,7 +41,7 @@ async function getFreeImageModels(apiKey: string) {
         .map((endpoint: any) => endpoint.provider_tag);
       return freeProviderTags.length ? { ...model, freeProviderTags } : null;
     }));
-    free.push(...results.filter((item): item is ImageModel => Boolean(item)));
+    free.push(...results.filter((item): item is FreeImageModel => item !== null));
   }
   return free;
 }
