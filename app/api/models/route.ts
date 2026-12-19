@@ -6,7 +6,6 @@ export const dynamic = "force-dynamic";
 // remains available too, so newly added OpenRouter models appear automatically.
 const featuredFreeModels = [
   { id: "openrouter/free", name: "✨ OpenRouter Free (automatyczny wybór)" },
-  { id: "google/gemini-nano-banana-3", name: "🖼️ Generowanie obrazów — Nano Banana 3 (płatny, do 4K)" },
   { id: "prime-intellect/intellect-4:free", name: "Prime Intellect: INTELLECT-4 (free)" },
   { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA: Nemotron 3 Ultra (free)" },
   { id: "nvidia/nemotron-3.5-super-vl:free", name: "NVIDIA: Nemotron 3.5 Super VL (free)" },
@@ -21,11 +20,7 @@ const featuredFreeModels = [
   { id: "~recursive/flint-latest:free", name: "Recursive: Flint Latest (free)" }
 ];
 
-const fallbackModels = [
-  ...featuredFreeModels,
-  { id: "openai/gpt-oss-20b", name: "OpenAI: GPT OSS 20B" },
-  { id: "openai/gpt-oss-120b", name: "OpenAI: GPT OSS 120B" }
-];
+const fallbackModels = [...featuredFreeModels];
 
 export async function GET() {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -40,8 +35,11 @@ export async function GET() {
 
     const data = await response.json();
     const liveModels = (data.data || [])
-      .filter((item: { id?: string; name?: string }) =>
-        item.id && !/embedding|moderation|whisper|transcription|toolcall/i.test(item.id)
+      .filter((item: { id?: string; name?: string; pricing?: { prompt?: string; completion?: string } }) =>
+        item.id &&
+        item.pricing?.prompt === "0" &&
+        item.pricing?.completion === "0" &&
+        !/embedding|moderation|whisper|transcription|toolcall/i.test(item.id)
       )
       .map((item: { id: string; name?: string }) => ({
         id: item.id,
@@ -54,7 +52,8 @@ export async function GET() {
     );
     const featuredIds = new Set(featured.map(item => item.id));
 
-    // Put well-known providers near the top without hiding any other live models.
+    // Only models with zero prompt and completion pricing are shown.
+    // Put well-known providers near the top without hiding any other free live models.
     const providerPatterns = [
       /^(meta-llama|meta)\//i,
       /^deepseek\//i,
