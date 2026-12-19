@@ -141,3 +141,44 @@ html, body {
   .topbar { flex-basis: 64px; }
   .sidebar { height: 100dvh; }
 }
+
+
+/* Subtle lavender cat-paw vibe */
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+.app-shell::before {
+  content: "🐾      🐾      🐾\\A      🐾      🐾      🐾\\A 🐾      🐾      🐾";
+  white-space: pre;
+  position: absolute;
+  z-index: 0;
+  top: 105px;
+  right: 3%;
+  width: 43%;
+  height: calc(100% - 125px);
+  overflow: hidden;
+  color: #c4b5fd;
+  opacity: .055;
+  font-size: 25px;
+  line-height: 105px;
+  letter-spacing: 17px;
+  transform: rotate(-12deg);
+  pointer-events: none;
+  user-select: none;
+}
+.sidebar, .main {
+  position: relative;
+  z-index: 1;
+}
+.brand-mark {
+  box-shadow: 0 6px 25px #7c3aed66, 0 0 0 3px #c4b5fd12;
+}
+.welcome-icon::after {
+  content: "🐾";
+  position: absolute;
+  transform: translate(25px, 24px) rotate(14deg);
+  font-size: 16px;
+  filter: drop-shadow(0 2px 8px #7c3aed88);
+}
+.welcome-icon { position: relative; }
