@@ -15,6 +15,8 @@ const featuredFreeModels = [
   { id: "~z-ai/glm-latest:free", name: "💻 GLM Latest — programowanie i trudniejsze zadania" },
   { id: "google/gemma-4-31b-it:free", name: "📚 Gemma 4 31B — wiedza, analiza i programowanie" },
   { id: "google/gemma-4-26b-a4b-it:free", name: "💬 Gemma 4 26B — codzienny czat i analiza obrazów" },
+  { id: "qwen/qwen-2.5-72b-instruct:free", name: "🐉 Qwen 2.5 72B — Świetny do ogólnych rozmów i zadań" },
+  { id: "qwen/qwen-2.5-coder-32b-instruct:free", name: "💻 Qwen 2.5 Coder 32B — Kozak do programowania i pisania kodu" },
   { id: "liquid/lfm-3-1.7b:free", name: "⚡ LFM 3 1.7B — krótkie, szybkie odpowiedzi" },
   { id: "recursive/flint-v1.1:free", name: "🛠️ Flint 1.1 — praca z kodem i poprawianie błędów" },
   { id: "~recursive/flint-latest:free", name: "🛠️ Flint Latest — programowanie i praca nad projektami" }
