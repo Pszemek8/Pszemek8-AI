@@ -16,7 +16,7 @@ const starterPrompts = [
 
 export default function Home() {
   const [models, setModels] = useState<Model[]>([]);
-  const [model, setModel] = useState("openrouter/free");
+  const [model, setModel] = useState("google/gemma-4-26b-a4b-it:free");
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeId, setActiveId] = useState("");
   const [input, setInput] = useState("");
@@ -36,10 +36,10 @@ export default function Home() {
         .then(data => {
           if (Array.isArray(data.models) && data.models.length) {
             setModels(data.models);
-            setModel(data.models.find((m: Model) => m.id === "openrouter/free")?.id || data.models[0].id);
+            setModel(data.models.find((m: Model) => m.id === "google/gemma-4-26b-a4b-it:free")?.id || data.models[0].id);
           }
         })
-        .catch(() => setModels([{ id: "openrouter/free", name: "OpenRouter Free" }]));
+        .catch(() => setModels([{ id: "google/gemma-4-26b-a4b-it:free", name: "💬 Gemma 4 26B — codzienny czat i analiza obrazów" }]));
     };
     loadModels();
     try {
