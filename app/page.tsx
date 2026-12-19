@@ -195,7 +195,7 @@ export default function Home() {
               <div className="welcome">
                 <div className="welcome-icon"><Sparkles size={27}/></div>
                 <h1>Hej! Co dziś <span className="gradient-text">tworzymy?</span></h1>
-                <p>Witaj w Pszemek8 AI — wybierz model u góry i zacznij rozmowę. Szybkie modele AI dostępne przez Groq.</p>
+                <p>Witaj w Pszemek8 AI — wybierz model u góry i zacznij rozmowę. Wybierz spośród wielu modeli AI dostępnych przez OpenRouter.</p>
                 <div className="suggestions">{starterPrompts.map(prompt => <button key={prompt} className="suggestion" onClick={() => void sendMessage(prompt)}>{prompt} <span style={{color:"#a78bfa"}}>↗</span></button>)}</div>
               </div>
             ) : messages.map((message, index) => (
