@@ -24,16 +24,28 @@ export async function POST(request: NextRequest) {
     if (!check.ok) return NextResponse.json({ error: "Nie można potwierdzić ceny tego modelu." }, { status: 403 });
     const endpointPayload = await check.json();
     const endpoints = endpointPayload.data?.endpoints || endpointPayload.endpoints || [];
-    const free = endpoints.some((endpoint: any) =>
-      Array.isArray(endpoint.pricing) && endpoint.pricing.length > 0 &&
-      endpoint.pricing.every((line: any) => Number(line.cost_usd) === 0)
-    );
-    if (!free) return NextResponse.json({ error: "Ten model nie ma potwierdzonej ceny 0 zł. Generowanie zostało zablokowane." }, { status: 403 });
+    const freeProviderTags = endpoints
+      .filter((endpoint: any) =>
+        typeof endpoint.provider_tag === "string" &&
+        endpoint.provider_tag.length > 0 &&
+        Array.isArray(endpoint.pricing) &&
+        endpoint.pricing.length > 0 &&
+        endpoint.pricing.every((line: any) => Number(line.cost_usd) === 0)
+      )
+      .map((endpoint: any) => endpoint.provider_tag);
+    if (!model.endsWith(":free") || !freeProviderTags.length) {
+      return NextResponse.json({ error: "Ten model nie ma potwierdzonej ceny 0 zł. Generowanie zostało zablokowane." }, { status: 403 });
+    }
 
     const response = await fetch("https://openrouter.ai/api/v1/images", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, prompt: prompt.trim(), response_format: "url" })
+      body: JSON.stringify({
+        model,
+        prompt: prompt.trim(),
+        response_format: "url",
+        provider: { only: freeProviderTags, allow_fallbacks: false }
+      })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
