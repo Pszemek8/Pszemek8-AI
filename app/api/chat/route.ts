@@ -19,7 +19,11 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: "Nieprawidłowe dane wiadomości." }, { status: 400 });
     }
 
-    const isNanoBanana = model === "google/gemini-nano-banana-3";
+    // Accept only OpenRouter free routing or explicitly free model IDs.
+    if (model !== "openrouter/free" && !model.endsWith(":free")) {
+      return Response.json({ error: "Ten model nie jest oznaczony jako darmowy. Wybierz model z listy darmowych." }, { status: 403 });
+    }
+    const isNanoBanana = false;
     // Keep recent context bounded so requests do not unexpectedly consume huge credit amounts.
     const safeMessages = messages.slice(-12).map((message: { role: string; content: string }) => ({
       role: message.role === "assistant" ? "assistant" : "user",
