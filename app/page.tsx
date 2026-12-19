@@ -201,6 +201,7 @@ export default function Home() {
       <main className="main">
         <header className="topbar">
           <div className="top-title">AI Workspace <span style={{color:"#756c8c",fontWeight:400}}> / Chat</span></div>
+          <a href="/images" className="icon-btn" style={{padding:"8px 11px",width:"auto",whiteSpace:"nowrap",textDecoration:"none"}}>🎨 Obrazy</a>
           <select className="model-select" value={model} onChange={e => setModel(e.target.value)} aria-label="Wybierz model AI">
             {models.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             {!models.length && <option value={model}>{model}</option>}
