@@ -72,7 +72,7 @@ export default function ImageGeneratorPage() {
               </select>
               <label htmlFor="image-prompt" style={{display:"block",marginBottom:8}}>Co mam narysować?</label>
               <textarea id="image-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={3000} placeholder="Np. fioletowy kot astronauta w kosmosie…" style={{width:"100%",minHeight:130,padding:14,borderRadius:12,resize:"vertical",font:"inherit"}}/>
-              <button onClick={()=>void generate()} disabled={busy || !prompt.trim()} style={{marginTop:14,padding:"12px 20px",border:0,borderRadius:12,background:"#a78bfa",color:"#211633",fontWeight:700,cursor:"pointer",opacity:busy||!prompt.trim()?.5:1}}>
+              <button onClick={()=>void generate()} disabled={busy || !prompt.trim()} style={{marginTop:14,padding:"12px 20px",border:0,borderRadius:12,background:"#a78bfa",color:"#211633",fontWeight:700,cursor:"pointer",opacity: busy || !prompt.trim() ? 0.5 : 1}}>
                 {busy ? "Tworzę obraz…" : "✨ Generuj obraz"}
               </button>
             </section>
