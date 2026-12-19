@@ -206,7 +206,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div>
+          <div className="chat-footer">
             {error && <div className="error">{error}</div>}
             <form className="composer-wrap" onSubmit={handleSubmit}>
               <textarea className="composer" placeholder="Napisz wiadomość... (Enter, aby wysłać)" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} />
