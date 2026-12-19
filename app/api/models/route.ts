@@ -55,10 +55,10 @@ export async function GET() {
 
     // Put well-known providers near the top without hiding any other live models.
     const providerPatterns = [
-      /^(meta-llama|meta)\\//i,
-      /^deepseek\\//i,
-      /^anthropic\\//i,
-      /^(amazon|amazon-nova)\\//i
+      /^(meta-llama|meta)\//i,
+      /^deepseek\//i,
+      /^anthropic\//i,
+      /^(amazon|amazon-nova)\//i
     ];
     const providerModels = liveModels
       .filter((item: { id: string }) =>
