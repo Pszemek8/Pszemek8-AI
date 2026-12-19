@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 // remains available too, so newly added OpenRouter models appear automatically.
 const featuredFreeModels = [
   { id: "openrouter/free", name: "✨ OpenRouter Free (automatyczny wybór)" },
-  { id: "google/gemini-nano-banana-3", name: "🍌 Google: Nano Banana 3 (generowanie obrazów)" },
+  { id: "google/gemini-3-pro-image", name: "🖼️ Obrazy — Nano Banana Pro (Gemini 3 Pro Image, do 4K)" },
   { id: "prime-intellect/intellect-4:free", name: "Prime Intellect: INTELLECT-4 (free)" },
   { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA: Nemotron 3 Ultra (free)" },
   { id: "nvidia/nemotron-3.5-super-vl:free", name: "NVIDIA: Nemotron 3.5 Super VL (free)" },
