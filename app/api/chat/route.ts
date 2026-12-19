@@ -40,7 +40,13 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         model,
-        messages: safeMessages,
+        messages: [
+          {
+            role: "system",
+            content: "Zawsze odpowiadaj po polsku, niezależnie od języka wiadomości użytkownika. Jeśli użytkownik poprosi o tekst w innym języku, możesz przygotować sam tekst do skopiowania w tym języku, ale wyjaśnienia i cała pozostała komunikacja mają być po polsku. Zachowuj oryginalne nazwy własne, nazwy technologii i fragmenty kodu, gdy jest to potrzebne."
+          },
+          ...safeMessages
+        ],
         temperature: Math.min(2, Math.max(0, Number(temperature ?? 0.7))),
         ...(isNanoBanana
           ? { modalities: ["image", "text"], stream: false }
