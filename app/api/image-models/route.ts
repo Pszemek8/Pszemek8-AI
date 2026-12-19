@@ -11,7 +11,7 @@ async function getFreeImageModels(apiKey: string) {
   });
   if (!response.ok) throw new Error("Nie udało się pobrać modeli obrazów.");
   const payload = await response.json();
-  const catalog: ImageModel[] = payload.data || [];
+  const catalog: ImageModel[] = (payload.data || []).filter((model: ImageModel) => model.id.endsWith(':free'));
   const free: ImageModel[] = [];
 
   // OpenRouter exposes exact prices per provider endpoint, not just per model.
@@ -29,12 +29,16 @@ async function getFreeImageModels(apiKey: string) {
       if (!endpointResponse.ok) return null;
       const endpointPayload = await endpointResponse.json();
       const endpoints = endpointPayload.data?.endpoints || endpointPayload.endpoints || [];
-      const hasFreeEndpoint = endpoints.some((endpoint: any) => {
-        const pricing = endpoint.pricing;
-        return Array.isArray(pricing) && pricing.length > 0 &&
-          pricing.every((line: any) => Number(line.cost_usd) === 0);
-      });
-      return hasFreeEndpoint ? model : null;
+      const freeProviderTags = endpoints
+        .filter((endpoint: any) =>
+          typeof endpoint.provider_tag === "string" &&
+          endpoint.provider_tag.length > 0 &&
+          Array.isArray(endpoint.pricing) &&
+          endpoint.pricing.length > 0 &&
+          endpoint.pricing.every((line: any) => Number(line.cost_usd) === 0)
+        )
+        .map((endpoint: any) => endpoint.provider_tag);
+      return freeProviderTags.length ? { ...model, freeProviderTags } : null;
     }));
     free.push(...results.filter((item): item is ImageModel => Boolean(item)));
   }
