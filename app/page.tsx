@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Bot, Plus, Send, Sparkles, User, MessageSquare, SlidersHorizontal, Square, Star, Trash2, Download } from "lucide-react";
 
 type Model = { id: string; name: string };
-type Message = { role: "user" | "assistant"; content: string };
+type Message = { role: "user" | "assistant"; content: string; images?: string[] };
 type Chat = { id: string; title: string; messages: Message[]; updatedAt: number };
 
 const starterPrompts = [
@@ -103,7 +103,8 @@ export default function Home() {
       setChats(prev => [chat!, ...prev]);
       setActiveId(chat.id);
     }
-    const nextMessages: Message[] = [...chat.messages, { role: "user", content }, { role: "assistant", content: "" }];
+    const isNanoBanana = model === "google/gemini-nano-banana-3";
+    const nextMessages: Message[] = [...chat.messages, { role: "user", content }, { role: "assistant", content: "", images: [] }];
     setChats(prev => prev.map(item => item.id === chat!.id ? { ...item, title: item.messages.length ? item.title : content.slice(0, 30), messages: nextMessages, updatedAt: Date.now() } : item));
     setInput("");
     setError("");
@@ -115,12 +116,31 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ model, temperature, messages: nextMessages.slice(0, -1) })
+        body: JSON.stringify({ model, temperature, messages: nextMessages.slice(0, -1).map(({ role, content }) => ({ role, content })) })
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || "Wystąpił błąd podczas łączenia z modelem.");
       }
+
+      if (isNanoBanana) {
+        const data = await response.json();
+        const generated = data.choices?.[0]?.message;
+        const imageUrls = (generated?.images || [])
+          .map((item: { image_url?: { url?: string } }) => item.image_url?.url)
+          .filter((url: unknown): url is string => typeof url === "string" && url.startsWith("data:image/"));
+        const textAnswer = typeof generated?.content === "string" ? generated.content : "";
+        if (!imageUrls.length) {
+          throw new Error("Nano Banana nie zwrócił obrazka. Model mógł chwilowo nie zadziałać — spróbuj ponownie.");
+        }
+        setChats(prev => prev.map(item => item.id === chat!.id ? {
+          ...item,
+          messages: [...nextMessages.slice(0, -1), { role: "assistant", content: textAnswer || "Gotowe! Oto wygenerowany obraz 🍌", images: imageUrls }],
+          updatedAt: Date.now()
+        } : item));
+        return;
+      }
+
       if (!response.body) throw new Error("Brak strumienia odpowiedzi.");
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -201,7 +221,10 @@ export default function Home() {
             ) : messages.map((message, index) => (
               <div className={`message ${message.role === "user" ? "user" : ""}`} key={index}>
                 <div className="avatar">{message.role === "user" ? <User size={16}/> : <Bot size={17}/>}</div>
-                <div className="bubble">{message.content || (loading && index === messages.length - 1 ? "Piszę..." : "")}</div>
+                <div className="bubble">
+                  {message.content || (loading && index === messages.length - 1 ? "Piszę..." : "")}
+                  {message.images?.map((src, imageIndex) => <img key={imageIndex} src={src} alt="Obraz wygenerowany przez Nano Banana" style={{display:"block",maxWidth:"100%",height:"auto",borderRadius:14,marginTop:12}} />)}
+                </div>
               </div>
             ))}
           </div>
