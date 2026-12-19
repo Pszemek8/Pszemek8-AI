@@ -52,11 +52,26 @@ export async function GET() {
       item.id === "openrouter/free" || liveIds.has(item.id)
     );
     const featuredIds = new Set(featured.map(item => item.id));
+
+    // Put well-known providers near the top without hiding any other live models.
+    const providerPatterns = [
+      /^(meta-llama|meta)\\//i,
+      /^deepseek\\//i,
+      /^anthropic\\//i,
+      /^(amazon|amazon-nova)\\//i
+    ];
+    const providerModels = liveModels
+      .filter((item: { id: string }) =>
+        !featuredIds.has(item.id) &&
+        providerPatterns.some(pattern => pattern.test(item.id))
+      )
+      .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name));
+    const providerIds = new Set(providerModels.map((item: { id: string }) => item.id));
     const rest = liveModels
-      .filter((item: { id: string }) => !featuredIds.has(item.id))
+      .filter((item: { id: string }) => !featuredIds.has(item.id) && !providerIds.has(item.id))
       .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name));
 
-    return NextResponse.json({ models: [...featured, ...rest] });
+    return NextResponse.json({ models: [...featured, ...providerModels, ...rest] });
   } catch {
     return NextResponse.json({ models: fallbackModels });
   }
