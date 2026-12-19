@@ -196,3 +196,113 @@ html, body {
   filter: drop-shadow(0 2px 8px #7c3aed88);
 }
 .welcome-icon { position: relative; }
+
+
+/* Mobile layout: full-width app instead of a narrow desktop sidebar */
+@media (max-width: 700px) {
+  html, body {
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { min-height: 100svh; }
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100svh;
+    height: auto;
+    overflow: visible;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid #ffffff18;
+    overflow: visible;
+  }
+  .brand { padding: 0; gap: 9px; min-width: 0; }
+  .brand-mark { width: 34px; height: 34px; flex: 0 0 34px; }
+  .brand-name { display: block; font-size: 14px; white-space: nowrap; }
+  .brand-sub, .side-label, .chat-list, .sidebar-bottom { display: none; }
+  .new-chat {
+    display: flex;
+    width: auto;
+    min-width: 42px;
+    margin-left: auto;
+    padding: 10px 12px;
+    flex: 0 0 auto;
+  }
+  .new-chat span { display: inline; white-space: nowrap; font-size: 12px; }
+  .main {
+    width: 100%;
+    min-width: 0;
+    min-height: calc(100svh - 56px);
+    height: auto;
+    overflow: visible;
+  }
+  .topbar {
+    width: 100%;
+    height: auto;
+    min-height: 60px;
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .top-title { display: none; }
+  .model-select {
+    display: block;
+    width: 0;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 auto;
+    padding: 11px 30px 11px 10px;
+    font-size: 12px;
+  }
+  .favorite-toggle { flex: 0 0 36px; width: 36px; height: 36px; }
+  .status { display: none; }
+  .content {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100svh - 116px);
+    height: auto;
+    flex: 1 0 auto;
+    overflow: visible;
+    padding: 18px 13px max(18px, env(safe-area-inset-bottom));
+  }
+  .messages {
+    width: 100%;
+    min-height: 190px;
+    overflow: visible;
+    padding-bottom: 18px;
+    gap: 17px;
+  }
+  .welcome { width: 100%; padding: 30px 2px 35px; }
+  .welcome h1 { font-size: clamp(27px, 8vw, 36px); }
+  .welcome p { font-size: 13px; }
+  .suggestions { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 22px; }
+  .suggestion { text-align: left; padding: 13px; font-size: 12px; }
+  .message { width: 100%; max-width: 100%; gap: 8px; }
+  .avatar { width: 29px; height: 29px; flex: 0 0 29px; }
+  .bubble { min-width: 0; max-width: calc(100% - 37px); padding: 11px 12px; font-size: 13px; overflow-wrap: anywhere; }
+  .chat-footer { width: 100%; padding-top: 8px; }
+  .composer-wrap { border-radius: 14px; padding: 10px; }
+  .composer { min-height: 58px; font-size: 16px; }
+  .composer-footer { gap: 8px; }
+  .hint { font-size: 10px; }
+  .send-btn { padding: 10px 12px; white-space: nowrap; }
+  .settings-row { flex-wrap: wrap; gap: 7px; font-size: 10px; line-height: 1.5; }
+  .settings-row:last-child { padding-bottom: env(safe-area-inset-bottom); }
+  .app-shell::before { right: 0; width: 100%; font-size: 24px; opacity: .09; }
+  .app-shell::after { right: 5%; bottom: 12%; font-size: 76px; opacity: .08; }
+}
