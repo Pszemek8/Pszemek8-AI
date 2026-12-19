@@ -16,7 +16,7 @@ const starterPrompts = [
 
 export default function Home() {
   const [models, setModels] = useState<Model[]>([]);
-  const [model, setModel] = useState("openai/gpt-oss-20b");
+  const [model, setModel] = useState("openrouter/free");
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeId, setActiveId] = useState("");
   const [input, setInput] = useState("");
@@ -36,10 +36,10 @@ export default function Home() {
         .then(data => {
           if (Array.isArray(data.models) && data.models.length) {
             setModels(data.models);
-            setModel(data.models.find((m: Model) => m.id === "openai/gpt-oss-20b")?.id || data.models[0].id);
+            setModel(data.models.find((m: Model) => m.id === "openrouter/free")?.id || data.models[0].id);
           }
         })
-        .catch(() => setModels([{ id: "openai/gpt-oss-20b", name: "GPT OSS 20B" }]));
+        .catch(() => setModels([{ id: "openrouter/free", name: "OpenRouter Free" }]));
     };
     loadModels();
     try {
