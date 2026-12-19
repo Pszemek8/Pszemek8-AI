@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-// A small featured set of conversational free models. The live catalog below
-// remains available too, so newly added OpenRouter models appear automatically.
+// Featured free conversational models. The live catalog is checked against
+// OpenRouter pricing before a model is shown.
 const featuredFreeModels = [
   { id: "openrouter/free", name: "⭐ OpenRouter Free — najlepszy na co dzień (sam dobiera model)" },
   { id: "prime-intellect/intellect-4:free", name: "🧠 INTELLECT-4 — złożone zadania i długie rozumowanie" },
@@ -35,12 +35,16 @@ export async function GET() {
 
     const data = await response.json();
     const liveModels = (data.data || [])
-      .filter((item: { id?: string; name?: string; pricing?: { prompt?: string; completion?: string } }) =>
-        item.id &&
-        item.pricing?.prompt === "0" &&
-        item.pricing?.completion === "0" &&
-        !/embedding|moderation|whisper|transcription|toolcall/i.test(item.id)
-      )
+      .filter((item: { id?: string; name?: string; pricing?: { prompt?: string; completion?: string } }) => {
+        const id = item.id || "";
+        const name = item.name || "";
+        const promptPrice = Number(item.pricing?.prompt);
+        const completionPrice = Number(item.pricing?.completion);
+        return Boolean(id) &&
+          promptPrice === 0 &&
+          completionPrice === 0 &&
+          !/lyria|embedding|moderation|whisper|transcription|toolcall/i.test(`${id} ${name}`);
+      })
       .map((item: { id: string; name?: string }) => {
         const id = item.id.toLowerCase();
         let use = "💬 do ogólnych rozmów";
@@ -61,8 +65,6 @@ export async function GET() {
     );
     const featuredIds = new Set(featured.map(item => item.id));
 
-    // Only models with zero prompt and completion pricing are shown.
-    // Put well-known providers near the top without hiding any other free live models.
     const providerPatterns = [
       /^(meta-llama|meta)\//i,
       /^deepseek\//i,
