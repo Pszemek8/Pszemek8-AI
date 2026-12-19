@@ -94,3 +94,50 @@ button { cursor: pointer; }
 .logout-btn { position:fixed;right:18px;bottom:18px;z-index:20;padding:9px 13px;border:1px solid #ffffff20;border-radius:10px;background:#171426;color:#c4b5fd;font-size:11px; }
 
 .auth-notice { margin-top:14px;padding:11px;border:1px solid #8b5cf655;border-radius:9px;background:#7c3aed18;color:#ddd6fe;font-size:12px;line-height:1.5; }
+
+
+/* Fixed workspace: only the conversation list scrolls */
+html, body {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.sidebar {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.main {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.topbar {
+  flex: 0 0 72px;
+}
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.chat-footer {
+  flex: 0 0 auto;
+  padding-top: 10px;
+  background: #090812;
+}
+@media(max-width:700px) {
+  .topbar { flex-basis: 64px; }
+  .sidebar { height: 100dvh; }
+}
