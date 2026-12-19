@@ -175,7 +175,7 @@ export default function Home() {
           {chats.map(chat => <div key={chat.id} className={`chat-item-wrap ${chat.id === activeId ? "active" : ""}`}><button className="chat-item" onClick={() => { setActiveId(chat.id); setError(""); }}><MessageSquare size={13} style={{display:"inline",marginRight:8,verticalAlign:"-2px"}}/>{chat.title}</button><button className="icon-btn chat-action" title="Eksportuj rozmowę" onClick={() => exportChat(chat)}><Download size={13}/></button><button className="icon-btn chat-action delete-action" title="Usuń rozmowę" onClick={() => deleteChat(chat.id)}><Trash2 size={13}/></button></div>)}
           {!chats.length && <div style={{color:"#625c73",fontSize:12,padding:"8px 9px"}}>Tutaj pojawią się zapisane czaty.</div>}
         </div>
-        <div className="sidebar-bottom">✨ Wiele modeli. Jedno miejsce.<br/>Powered by Groq</div>
+        <div className="sidebar-bottom">✨ Wiele modeli. Jedno miejsce.<br/>Powered by OpenRouter</div>
       </aside>
 
       <main className="main">
@@ -186,7 +186,7 @@ export default function Home() {
             {!models.length && <option value={model}>{model}</option>}
           </select>
           <button className={`icon-btn favorite-toggle ${favoriteModels.includes(model) ? "selected" : ""}`} onClick={toggleFavorite} title={favoriteModels.includes(model) ? "Usuń z ulubionych" : "Dodaj do ulubionych"}><Star size={17} fill={favoriteModels.includes(model) ? "currentColor" : "none"}/></button>
-          <div className="status"><span className="status-dot"/> Groq</div>
+          <div className="status"><span className="status-dot"/> OpenRouter</div>
         </header>
 
         <section className="content">
