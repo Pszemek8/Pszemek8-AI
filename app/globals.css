@@ -158,12 +158,26 @@ html, body {
   width: 43%;
   height: calc(100% - 125px);
   overflow: hidden;
-  color: #c4b5fd;
-  opacity: .055;
-  font-size: 25px;
-  line-height: 105px;
-  letter-spacing: 17px;
+  color: #d8c9ff;
+  opacity: .16;
+  font-size: 34px;
+  line-height: 125px;
+  letter-spacing: 22px;
   transform: rotate(-12deg);
+  pointer-events: none;
+  user-select: none;
+}
+.app-shell::after {
+  content: "🐾";
+  position: absolute;
+  z-index: 0;
+  right: 8%;
+  bottom: 8%;
+  font-size: 112px;
+  line-height: 1;
+  opacity: .13;
+  transform: rotate(18deg);
+  filter: drop-shadow(0 8px 22px #8b5cf655);
   pointer-events: none;
   user-select: none;
 }
