@@ -3,10 +3,10 @@ import { NextRequest } from "next/server";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     return Response.json(
-      { error: "Brak klucza API. Dodaj GROQ_API_KEY w ustawieniach środowiskowych Vercel lub w pliku .env.local." },
+      { error: "Brak klucza API. Dodaj OPENROUTER_API_KEY w ustawieniach środowiskowych Vercel lub w pliku .env.local." },
       { status: 503 }
     );
   }
@@ -24,11 +24,13 @@ export async function POST(request: NextRequest) {
       content: String(message.content).slice(0, 20000)
     }));
 
-    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "https://pszemek8-ai.vercel.app",
+        "X-Title": "Pszemek8 AI"
       },
       body: JSON.stringify({
         model,
@@ -41,7 +43,7 @@ export async function POST(request: NextRequest) {
     if (!upstream.ok) {
       const detail = await upstream.text();
       return Response.json(
-        { error: detail.slice(0, 700) || "Groq zwrócił błąd." },
+        { error: detail.slice(0, 700) || "OpenRouter zwrócił błąd." },
         { status: upstream.status }
       );
     }
@@ -54,6 +56,6 @@ export async function POST(request: NextRequest) {
       }
     });
   } catch {
-    return Response.json({ error: "Nie udało się połączyć z Groq." }, { status: 500 });
+    return Response.json({ error: "Nie udało się połączyć z OpenRouter." }, { status: 500 });
   }
 }
